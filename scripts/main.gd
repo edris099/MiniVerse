@@ -360,10 +360,10 @@ func _on_connection_failed(reason: String) -> void:
 
 
 func _on_session_ended() -> void:
-	if _page != "lobby":
+	if _page != "lobby" and _page != "game":
 		return
 	var layout := _make_shell("ارتباط قطع شد", false)
-	layout.add_child(_label("ارتباط با میزبان پایان یافت. برای ادامه باید دوباره وارد یک اتاق شوی.", 17, COLOR_MUTED))
+	layout.add_child(_label("ارتباط با میزبان پایان یافت. این نشست دیگر فعال نیست.", 17, COLOR_MUTED))
 	var home_button := _make_button("بازگشت به منوی اصلی", "primary")
 	home_button.pressed.connect(_show_home)
 	layout.add_child(home_button)
