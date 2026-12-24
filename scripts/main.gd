@@ -596,7 +596,7 @@ func _button_style(kind: String, hovered: bool) -> StyleBoxFlat:
 			style.border_color = Color("#3B527D")
 	style.set_corner_radius_all(20)
 	style.set_border_width_all(1)
-	style.set_border_width_left(4)
+	style.border_width_left = 4
 	style.set_content_margin(SIDE_LEFT, 18)
 	style.set_content_margin(SIDE_RIGHT, 18)
 	style.set_content_margin(SIDE_TOP, 14)
@@ -613,7 +613,7 @@ func _card() -> PanelContainer:
 	style.bg_color = Color("#111B34")
 	style.border_color = Color("#35496F")
 	style.set_border_width_all(1)
-	style.set_border_width_left(3)
+	style.border_width_left = 3
 	style.set_corner_radius_all(20)
 	style.set_content_margin(SIDE_LEFT, 18)
 	style.set_content_margin(SIDE_RIGHT, 18)
@@ -626,14 +626,3 @@ func _card() -> PanelContainer:
 	return panel
 
 
-func _card() -> PanelContainer:
-	var panel := PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#111B34")
-	style.border_color = Color("#2B3D63")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(22)
-	style.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", style)
-	return panel
