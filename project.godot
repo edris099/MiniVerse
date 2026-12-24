@@ -27,3 +27,5 @@ renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 environment/defaults/default_clear_color=Color(0.025, 0.035, 0.075, 1)
 textures/default_filters/use_nearest_mipmap_filter=false
+rendering/anti_aliasing/quality/msaa_2d=4
+rendering/anti_aliasing/quality/use_debanding=true
