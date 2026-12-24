@@ -200,6 +200,16 @@ func _create_room() -> void:
 		_show_lobby()
 
 
+func _get_player_name() -> String:
+	var candidate: String = _player_name
+	if _name_input != null and is_instance_valid(_name_input):
+		candidate = _name_input.text.strip_edges()
+	if candidate.is_empty():
+		candidate = "بازیکن"
+	_player_name = candidate.substr(0, 18)
+	return _player_name
+
+
 func _join_room() -> void:
 	var requested_code := _normalize_digits(_code_input.text)
 	var requested_ip := _ip_input.text
