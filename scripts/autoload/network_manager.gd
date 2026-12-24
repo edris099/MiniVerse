@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 				multiplayer.multiplayer_peer.close()
 				multiplayer.multiplayer_peer = null
 			connection_failed.emit("زمان اتصال تمام شد. میزبان، IP و فایروال را بررسی کنید.")
-	if is_host and multiplayer.multiplayer_peer != null:
+	if is_host and not game_has_started and multiplayer.multiplayer_peer != null:
 		_advertise_elapsed += delta
 		if _advertise_elapsed >= DISCOVERY_INTERVAL:
 			_advertise_elapsed = 0.0
