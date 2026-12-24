@@ -27,8 +27,10 @@
 
 ## Phase 4 — Production quality
 
-- [ ] Bundled Persian font and final RTL typography pass.
-- [ ] Original music and sound effects.
+- [x] Bundle Vazirmatn Persian font with its SIL Open Font License.
+- [x] Procedural ambient music and UI click audio.
+- [x] Android LAN export preset with required network permissions.
+- [ ] Final RTL typography, sound design, and device-specific polish.
 - [ ] Accessibility, haptics, and reduced-motion options.
 - [ ] Android export presets, permissions, and signed release build.
 - [ ] Automated export and regression checks.
