@@ -38,7 +38,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - For Android exports, enable the INTERNET permission. Some devices may also require CHANGE_WIFI_MULTICAST_STATE for UDP broadcast reception.
 - Wi-Fi guest networks and access-point/client isolation can prevent device-to-device traffic.
 - If discovery is blocked, enter the host's local IPv4 address in the join screen.
-- The initial ENet server setting is 64 simultaneous peers. This is a technical prototype limit, not a gameplay design decision.
+- ENet is configured for its documented maximum of 4,095 remote clients per host. This is a protocol ceiling, not a performance promise; realistic capacity depends heavily on the host device, Wi-Fi quality, and game traffic.
 
 ## Project structure
 
