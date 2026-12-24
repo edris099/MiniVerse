@@ -1,4 +1,4 @@
-extends Node
+extends SceneTree
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const GAME_KING_DOZ: String = "king_doz"
@@ -7,7 +7,7 @@ const GAME_FRUIT: String = "fruit"
 var _failures: Array[String] = []
 
 
-func _ready() -> void:
+func _initialize() -> void:
 	call_deferred("_run_suite")
 
 
@@ -16,11 +16,11 @@ func _run_suite() -> void:
 	var app := MAIN_SCENE.instantiate() as Control
 	if app == null:
 		push_error("UI_SMOKE_TEST: main scene could not be instantiated.")
-		get_tree().quit(1)
+		quit(1)
 		return
 
-	add_child(app)
-	await get_tree().process_frame
+	root.add_child(app)
+	await process_frame
 
 	_expect(app.get("_page") == "home", "home page builds")
 	app.call("_show_room_choices")
@@ -114,16 +114,16 @@ func _run_suite() -> void:
 	print("UI_SMOKE_TEST: cleaning up")
 	NetworkManager.stop_session(false)
 	app.queue_free()
-	await get_tree().process_frame
+	await process_frame
 
 	if not _failures.is_empty():
 		for failure in _failures:
 			push_error("UI_SMOKE_TEST: " + failure)
-		get_tree().quit(1)
+		quit(1)
 		return
 
 	print("UI_SMOKE_TEST: PASS")
-	get_tree().quit(0)
+	quit(0)
 
 
 func _expect(condition: bool, description: String) -> void:
