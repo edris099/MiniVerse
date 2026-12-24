@@ -4,16 +4,18 @@ config_version=5
 
 [application]
 config/name="MiniVerse"
+config/icon="res://assets/miniverse_icon.svg"
 config/description="A polished local multiplayer party-game collection."
 config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
 
 [autoload]
 NetworkManager="*res://scripts/autoload/network_manager.gd"
+AudioManager="*res://scripts/autoload/audio_manager.gd"
 
 [display]
-window/size/viewport_width=1080
-window/size/viewport_height=1920
+window/size/viewport_width=1440
+window/size/viewport_height=2560
 window/size/window_width_override=432
 window/size/window_height_override=768
 window/stretch/mode="canvas_items"
