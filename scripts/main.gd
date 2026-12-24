@@ -195,7 +195,7 @@ func _create_room() -> void:
 
 
 func _join_room() -> void:
-	var requested_code := _code_input.text
+	var requested_code := _normalize_digits(_code_input.text)
 	var requested_ip := _ip_input.text
 	_player_name = _name_input.text.strip_edges()
 	if _player_name.is_empty():
@@ -360,7 +360,13 @@ func _on_connection_failed(reason: String) -> void:
 
 
 func _on_session_ended() -> void:
-	pass
+	if _page != "lobby":
+		return
+	var layout := _make_shell("ارتباط قطع شد", false)
+	layout.add_child(_label("ارتباط با میزبان پایان یافت. برای ادامه باید دوباره وارد یک اتاق شوی.", 17, COLOR_MUTED))
+	var home_button := _make_button("بازگشت به منوی اصلی", "primary")
+	home_button.pressed.connect(_show_home)
+	layout.add_child(home_button)
 
 
 func _set_lobby_status(message: String) -> void:
@@ -383,6 +389,16 @@ func _add_button_to_current(text_value: String, style: String, callback: Callabl
 
 func _game_name(game_id: String) -> String:
 	return "👑 شاه و دوز" if game_id == GAME_KING_DOZ else "🍉 میوه‌بازی"
+
+
+func _normalize_digits(value: String) -> String:
+	var normalized := value
+	var persian_digits := "۰۱۲۳۴۵۶۷۸۹"
+	var arabic_digits := "٠١٢٣٤٥٦٧٨٩"
+	for index in range(10):
+		normalized = normalized.replace(persian_digits.substr(index, 1), str(index))
+		normalized = normalized.replace(arabic_digits.substr(index, 1), str(index))
+	return normalized
 
 
 func _spacer(height: float) -> Control:
