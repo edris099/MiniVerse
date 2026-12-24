@@ -12,6 +12,7 @@ func _ready() -> void:
 
 
 func _run_suite() -> void:
+	print("UI_SMOKE_TEST: begin")
 	var app := MAIN_SCENE.instantiate() as Control
 	if app == null:
 		push_error("UI_SMOKE_TEST: main scene could not be instantiated.")
@@ -23,6 +24,7 @@ func _run_suite() -> void:
 
 	_expect(app.get("_page") == "home", "home page builds")
 	app.call("_show_room_choices")
+	print("UI_SMOKE_TEST: room choices passed")
 	_expect(app.get("_page") == "room_choices", "room-choice page builds")
 	_expect(app.get("_name_input") is LineEdit, "player-name field builds")
 
@@ -32,6 +34,7 @@ func _run_suite() -> void:
 	_expect(str(app.get("_player_name")) == "MiniVerse Test", "player name is retained")
 
 	app.call("_show_join_page")
+	print("UI_SMOKE_TEST: join page passed")
 	_expect(app.get("_page") == "join", "join page builds")
 	var code_field := app.get("_code_input") as LineEdit
 	_expect(code_field != null, "room-code field builds")
@@ -42,6 +45,7 @@ func _run_suite() -> void:
 		_expect(str(app.call("_normalize_digits", code_field.text)) == "123456", "Arabic-Indic digits normalize")
 
 	app.call("_show_lobby")
+	print("UI_SMOKE_TEST: lobby passed")
 	_expect(app.get("_page") == "lobby", "lobby page builds")
 	app.call("_refresh_members", {"1": "Host", "2": "Guest"})
 	_expect(app.get("_members_box") is VBoxContainer, "lobby roster builds")
@@ -49,6 +53,7 @@ func _run_suite() -> void:
 	app.call("_show_game", GAME_KING_DOZ)
 	_expect(app.get("_page") == "game", "King & Doz game screen builds")
 	app.call("_show_game", GAME_FRUIT)
+	print("UI_SMOKE_TEST: game screens passed")
 	_expect(app.get("_page") == "game", "Fruit game screen builds")
 
 	app.set("_page", "joining")
@@ -83,6 +88,7 @@ func _run_suite() -> void:
 			_expect(style.get_border_width(SIDE_LEFT) == 4, "button accent border is configured: " + kind)
 
 	_expect(app.call("_make_button", "CI button", "primary") is Button, "button factory executes")
+	print("UI_SMOKE_TEST: style builders passed")
 	_expect(app.call("_card") is PanelContainer, "card factory executes")
 	_expect(not NetworkManager.start_game(), "non-host cannot start a game")
 
@@ -91,7 +97,9 @@ func _run_suite() -> void:
 	_expect(str(NetworkManager.call("_clean_player_name", "  ")) == "بازیکن", "empty player name gets fallback")
 
 	# Exercise the ENet host creation and host-only start path on the CI runner.
+	print("UI_SMOKE_TEST: starting ENet host")
 	var host_created: bool = NetworkManager.host_room(GAME_KING_DOZ, "CI Host")
+	print("UI_SMOKE_TEST: ENet host creation returned: ", host_created)
 	_expect(host_created, "ENet host can be created")
 	if host_created:
 		_expect(NetworkManager.is_host, "host role is assigned")
@@ -101,7 +109,9 @@ func _run_suite() -> void:
 		_expect(NetworkManager.start_game(), "host can start the game")
 		_expect(NetworkManager.game_has_started, "host start state is locked")
 		_expect(app.get("_page") == "game", "host start event reaches the UI")
+		print("UI_SMOKE_TEST: host start passed")
 
+	print("UI_SMOKE_TEST: cleaning up")
 	NetworkManager.stop_session(false)
 	app.queue_free()
 	await get_tree().process_frame
