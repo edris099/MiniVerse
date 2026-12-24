@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 
 const MAIN_SCENE: PackedScene = preload("res://scenes/main.tscn")
 const GAME_KING_DOZ: String = "king_doz"
@@ -7,7 +7,7 @@ const GAME_FRUIT: String = "fruit"
 var _failures: Array[String] = []
 
 
-func _initialize() -> void:
+func _ready() -> void:
 	call_deferred("_run_suite")
 
 
@@ -16,11 +16,11 @@ func _run_suite() -> void:
 	var app := MAIN_SCENE.instantiate() as Control
 	if app == null:
 		push_error("UI_SMOKE_TEST: main scene could not be instantiated.")
-		quit(1)
+		get_tree().quit(1)
 		return
 
-	root.add_child(app)
-	await process_frame
+	add_child(app)
+	await get_tree().process_frame
 
 	_expect(app.get("_page") == "home", "home page builds")
 	app.call("_show_room_choices")
@@ -58,9 +58,14 @@ func _run_suite() -> void:
 
 	app.set("_page", "joining")
 	app.call("_on_connection_failed", "Smoke-test connection failure")
-	_expect(app.get("_connection_note") is Label, "connection-failure screen builds")
+	_expect(app.get("_page") == "connection_error", "connection-error page state is updated")
+	var error_note := app.get("_connection_note") as Label
+	_expect(is_instance_valid(error_note), "connection error label remains valid")
+	NetworkManager.status_changed.emit("Late network status after connection failure")
+	_expect(app.get("_page") == "connection_error", "late status does not return to stale join UI")
 	app.set("_page", "room_choices")
 	app.call("_on_connection_failed", "Smoke-test room failure")
+	_expect(app.get("_page") == "room_error", "room-error page state is updated")
 	app.set("_page", "game")
 	app.call("_on_session_ended")
 	_expect(app.get("_page") == "game", "session-ended screen builds")
@@ -114,16 +119,16 @@ func _run_suite() -> void:
 	print("UI_SMOKE_TEST: cleaning up")
 	NetworkManager.stop_session(false)
 	app.queue_free()
-	await process_frame
+	await get_tree().process_frame
 
 	if not _failures.is_empty():
 		for failure in _failures:
 			push_error("UI_SMOKE_TEST: " + failure)
-		quit(1)
+		get_tree().quit(1)
 		return
 
 	print("UI_SMOKE_TEST: PASS")
-	quit(0)
+	get_tree().quit(0)
 
 
 func _expect(condition: bool, description: String) -> void:
