@@ -171,6 +171,10 @@ func _show_room_choices() -> void:
 
 
 func _show_join_page() -> void:
+	if _name_input != null and is_instance_valid(_name_input):
+		var entered_name: String = _name_input.text.strip_edges()
+		if not entered_name.is_empty():
+			_player_name = entered_name.substr(0, 18)
 	_page = "join"
 	var layout := _make_shell("ورود به اتاق")
 	layout.add_child(_label("کد شش‌رقمی اتاق را وارد کن.", 17, COLOR_MUTED))
