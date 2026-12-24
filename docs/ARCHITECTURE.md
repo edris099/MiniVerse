@@ -29,4 +29,5 @@
 - Test broadcast on Android/iOS, Windows, and routers with client isolation.
 - Consider a relay or dedicated backend for internet play.
 - Add a protocol compatibility policy before shipping updates.
-- Add server-side validation for player capacity, duplicate names, and game-state transitions.
+- Add server-side validation for duplicate names and game-state transitions.
+- The current ENet remote-client ceiling is configured to 4,095; practical room size must be stress-tested on the target host hardware.
