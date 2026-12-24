@@ -13,7 +13,9 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - Host/player roles, member list, and host-only start action.
 - Optional manual host IP when broadcast discovery is blocked.
 - Portrait-first UI, Persian right-to-left labels, a dark visual theme, and a subtle animated starfield.
+- Bundled Vazirmatn Persian font (SIL Open Font License).
 - Procedurally generated ambient music and UI click audio; no external audio files are needed for the prototype.
+- Android export preset with internet and Wi-Fi multicast permissions.
 
 ## Requirements
 
@@ -25,6 +27,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 1. Clone or download this repository.
 2. Open the repository folder in Godot.
 3. Import the project and run scenes/main.tscn.
+4. For Android, select the included Android export preset. Configure Android SDK/export templates in Godot before exporting.
 
 ## Network notes
 
@@ -48,8 +51,9 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 
 - Game screens are placeholders. King & Doz role assignment/scoring and Fruit Game rules still need implementation.
 - LAN discovery and connection must be tested on real Android devices and Windows firewall configurations.
-- A bundled Persian font and final production audio assets have not yet been added. The current ambient music and click sound are generated procedurally.
+- Production music and sound design still need a final pass. Current ambient music and click sound are generated procedurally.
 - No internet matchmaking, accounts, cloud relay, moderation, or persistence is included.
+- The included Android preset is a starting point, not a signed store-release configuration; create and protect your own release keystore.
 - The project has not yet been opened and run in the Godot editor in this environment.
 
 ## Development principles
