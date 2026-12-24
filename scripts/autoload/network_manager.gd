@@ -162,9 +162,9 @@ func _on_server_disconnected() -> void:
 	status_changed.emit("ارتباط با میزبان قطع شد.")
 
 
-func _on_peer_connected(peer_id: int) -> void:
-	if is_host:
-		receive_room_state.rpc_id(peer_id, players, room_code, selected_game)
+func _on_peer_connected(_peer_id: int) -> void:
+	# Do not publish room details until the joining peer proves it has the correct code.
+	pass
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
