@@ -81,6 +81,7 @@ func _run_suite() -> void:
 	var edit := app.call("_make_line_edit", "CI field", true) as LineEdit
 	_expect(edit != null, "line-edit factory executes")
 	if edit != null:
+		app.add_child(edit)
 		var normal_style := edit.get_theme_stylebox("normal") as StyleBoxFlat
 		_expect(normal_style != null, "line-edit normal style exists")
 		if normal_style != null:
@@ -92,9 +93,15 @@ func _run_suite() -> void:
 		if style != null:
 			_expect(style.get_border_width(SIDE_LEFT) == 4, "button accent border is configured: " + kind)
 
-	_expect(app.call("_make_button", "CI button", "primary") is Button, "button factory executes")
+	var test_button := app.call("_make_button", "CI button", "primary") as Button
+	_expect(test_button != null, "button factory executes")
+	if test_button != null:
+		app.add_child(test_button)
 	print("UI_SMOKE_TEST: style builders passed")
-	_expect(app.call("_card") is PanelContainer, "card factory executes")
+	var test_card := app.call("_card") as PanelContainer
+	_expect(test_card != null, "card factory executes")
+	if test_card != null:
+		app.add_child(test_card)
 	_expect(not NetworkManager.start_game(), "non-host cannot start a game")
 
 	var generated_code := str(NetworkManager.call("_generate_room_code"))
@@ -118,7 +125,12 @@ func _run_suite() -> void:
 
 	print("UI_SMOKE_TEST: cleaning up")
 	NetworkManager.stop_session(false)
+	# Attach every factory-created Control to the tested scene so it is freed
+	# with the scene instead of leaving orphan Nodes and renderer resources.
+	app.theme = null
 	app.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	await get_tree().process_frame
 
 	if not _failures.is_empty():
