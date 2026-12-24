@@ -9,7 +9,7 @@ signal connection_failed(reason: String)
 
 const GAME_PORT: int = 9010
 const DISCOVERY_PORT: int = 9011
-const MAX_PLAYERS: int = 64
+const MAX_CLIENTS: int = 4095
 const DISCOVERY_INTERVAL: float = 0.8
 const SEARCH_DURATION: float = 3.0
 const CONNECTION_TIMEOUT: float = 12.0
@@ -82,7 +82,7 @@ func host_room(game_id: String, player_name: String) -> bool:
 	local_player_name = _clean_player_name(player_name)
 	room_code = _generate_room_code()
 	var peer := ENetMultiplayerPeer.new()
-	var error: int = peer.create_server(GAME_PORT, MAX_PLAYERS - 1)
+	var error: int = peer.create_server(GAME_PORT, MAX_CLIENTS)
 	if error != OK:
 		connection_failed.emit("ساخت اتاق ناموفق بود. ممکن است پورت %d در حال استفاده باشد." % GAME_PORT)
 		return false
