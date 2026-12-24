@@ -30,6 +30,7 @@
 - [x] Bundle Vazirmatn Persian font with its SIL Open Font License.
 - [x] Procedural ambient music and UI click audio.
 - [x] Android LAN export preset with required network permissions.
+- [x] Headless Godot 4.8 import and startup CI workflow.
 - [ ] Final RTL typography, sound design, and device-specific polish.
 - [ ] Accessibility, haptics, and reduced-motion options.
 - [ ] Android export presets, permissions, and signed release build.
