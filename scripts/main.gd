@@ -58,9 +58,15 @@ func _make_shell(page_title: String, show_back: bool = true) -> VBoxContainer:
 	outer.add_theme_constant_override("margin_top", 32)
 	outer.add_theme_constant_override("margin_bottom", 28)
 	add_child(outer)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
 	var layout := VBoxContainer.new()
+	layout.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	layout.add_theme_constant_override("separation", 20)
-	outer.add_child(layout)
+	scroll.add_child(layout)
 	var header := HBoxContainer.new()
 	header.alignment = BoxContainer.ALIGNMENT_CENTER
 	layout.add_child(header)
@@ -125,6 +131,10 @@ func _show_room_choices() -> void:
 	_page = "room_choices"
 	var layout := _make_shell(_game_name(_selected_game))
 	layout.add_child(_label("چطور می‌خواهی بازی را شروع کنی؟", 18, COLOR_MUTED))
+	_name_input = _make_line_edit("نام نمایشی شما")
+	_name_input.text = _player_name
+	layout.add_child(_field_label("نام بازیکن"))
+	layout.add_child(_name_input)
 	layout.add_child(_spacer(14))
 	var create := _make_button("＋   ساخت اتاق\nاتاق جدید بساز و میزبان شو", "primary")
 	create.add_theme_font_size_override("font_size", 21)
@@ -163,7 +173,7 @@ func _show_join_page() -> void:
 
 
 func _create_room() -> void:
-	_player_name = "بازیکن"
+	_player_name = _get_player_name()
 	if NetworkManager.host_room(_selected_game, _player_name):
 		_show_lobby()
 
