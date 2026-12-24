@@ -26,6 +26,15 @@ func _ready() -> void:
 		_music_player.play()
 
 
+func _exit_tree() -> void:
+	if _music_player != null:
+		_music_player.stop()
+		_music_player.stream = null
+	if _effects_player != null:
+		_effects_player.stop()
+		_effects_player.stream = null
+
+
 func play_click() -> void:
 	if _effects_enabled and _effects_player != null:
 		_effects_player.play()
