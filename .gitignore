@@ -1,0 +1,9 @@
+.godot/
+.import/
+.export/
+.export_template/
+*.translation
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
