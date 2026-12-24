@@ -12,7 +12,8 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - UDP LAN room discovery and ENet session transport.
 - Host/player roles, member list, and host-only start action.
 - Optional manual host IP when broadcast discovery is blocked.
-- Portrait-first UI, Persian right-to-left labels, and a dark visual theme.
+- Portrait-first UI, Persian right-to-left labels, a dark visual theme, and a subtle animated starfield.
+- Procedurally generated ambient music and UI click audio; no external audio files are needed for the prototype.
 
 ## Requirements
 
@@ -30,6 +31,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - ENet session traffic uses UDP port 9010.
 - Room discovery uses UDP broadcast/listening on port 9011.
 - Allow Godot through the host device firewall for private networks.
+- For Android exports, enable the INTERNET permission. Some devices may also require CHANGE_WIFI_MULTICAST_STATE for UDP broadcast reception.
 - Wi-Fi guest networks and access-point/client isolation can prevent device-to-device traffic.
 - If discovery is blocked, enter the host's local IPv4 address in the join screen.
 - The initial ENet server setting is 64 simultaneous peers. This is a technical prototype limit, not a gameplay design decision.
@@ -46,7 +48,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 
 - Game screens are placeholders. King & Doz role assignment/scoring and Fruit Game rules still need implementation.
 - LAN discovery and connection must be tested on real Android devices and Windows firewall configurations.
-- A bundled Persian font and final audio assets have not yet been added.
+- A bundled Persian font and final production audio assets have not yet been added. The current ambient music and click sound are generated procedurally.
 - No internet matchmaking, accounts, cloud relay, moderation, or persistence is included.
 - The project has not yet been opened and run in the Godot editor in this environment.
 
