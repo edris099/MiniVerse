@@ -22,11 +22,14 @@ var _name_input: LineEdit
 var _lobby_status: Label
 var _members_box: VBoxContainer
 var _connection_note: Label
+var _stars: Array[Vector3] = []
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	for index in range(34):
+		_stars.append(Vector3(randf_range(0.0, maxf(size.x, 100.0)), randf_range(0.0, maxf(size.y, 100.0)), randf_range(7.0, 20.0)))
 	NetworkManager.status_changed.connect(_on_network_status)
 	NetworkManager.room_state_changed.connect(_on_room_state_changed)
 	NetworkManager.game_started.connect(_on_game_started)
@@ -36,11 +39,24 @@ func _ready() -> void:
 	_show_home()
 
 
+func _process(delta: float) -> void:
+	for index in range(_stars.size()):
+		var star: Vector3 = _stars[index]
+		star.y += delta * star.z
+		if star.y > size.y:
+			star.y = 0.0
+			star.x = randf_range(0.0, maxf(size.x, 1.0))
+		_stars[index] = star
+	queue_redraw()
+
+
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BG)
 	draw_circle(Vector2(size.x * 0.94, size.y * 0.11), 190.0, Color("#17294C"))
 	draw_circle(Vector2(size.x * 0.04, size.y * 0.72), 150.0, Color("#182044"))
 	draw_circle(Vector2(size.x * 0.88, size.y * 0.88), 110.0, Color("#102C3B"))
+	for star in _stars:
+		draw_circle(Vector2(star.x, star.y), 1.4, Color(0.65, 0.88, 1.0, 0.28))
 
 
 func _notification(what: int) -> void:
@@ -325,17 +341,22 @@ func _on_game_started(game_id: String) -> void:
 
 
 func _on_connection_failed(reason: String) -> void:
-	if _page != "joining":
-		return
-	var layout := _make_shell("اتصال برقرار نشد")
-	layout.add_child(_label(reason, 16, COLOR_RED))
-	layout.add_child(_label("کد را بررسی کن یا IP میزبان را دستی وارد کن.", 14, COLOR_MUTED))
-	var retry_button := _make_button("تلاش دوباره", "primary")
-	retry_button.pressed.connect(_show_join_page)
-	layout.add_child(retry_button)
-	var back_button := _make_button("بازگشت", "secondary")
-	back_button.pressed.connect(_show_room_choices)
-	layout.add_child(back_button)
+	if _page == "joining":
+		var layout := _make_shell("اتصال برقرار نشد")
+		layout.add_child(_label(reason, 16, COLOR_RED))
+		layout.add_child(_label("کد را بررسی کن یا IP میزبان را دستی وارد کن.", 14, COLOR_MUTED))
+		var retry_button := _make_button("تلاش دوباره", "primary")
+		retry_button.pressed.connect(_show_join_page)
+		layout.add_child(retry_button)
+		var back_button := _make_button("بازگشت", "secondary")
+		back_button.pressed.connect(_show_room_choices)
+		layout.add_child(back_button)
+	elif _page == "room_choices":
+		var layout := _make_shell("ساخت اتاق ناموفق")
+		layout.add_child(_label(reason, 16, COLOR_RED))
+		var back_button := _make_button("بازگشت", "secondary")
+		back_button.pressed.connect(_show_room_choices)
+		layout.add_child(back_button)
 
 
 func _on_session_ended() -> void:
@@ -423,6 +444,7 @@ func _make_button(text_value: String, kind: String = "primary", width: int = 0) 
 	button.add_theme_stylebox_override("disabled", _button_style("disabled", false))
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	button.pressed.connect(AudioManager.play_click)
 	return button
 
 
