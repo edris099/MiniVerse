@@ -12,6 +12,7 @@ const DISCOVERY_PORT: int = 9011
 const MAX_PLAYERS: int = 64
 const DISCOVERY_INTERVAL: float = 0.8
 const SEARCH_DURATION: float = 3.0
+const CONNECTION_TIMEOUT: float = 12.0
 const PROTOCOL_VERSION: int = 1
 
 var room_code: String = ""
@@ -29,6 +30,8 @@ var _pending_code: String = ""
 var _found_address: String = ""
 var _found_port: int = GAME_PORT
 var _joined_once: bool = false
+var _awaiting_connection: bool = false
+var _connection_elapsed: float = 0.0
 
 
 func _ready() -> void:
@@ -48,6 +51,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_poll_discovery()
+	if _awaiting_connection:
+		_connection_elapsed += delta
+		if _connection_elapsed >= CONNECTION_TIMEOUT:
+			_awaiting_connection = false
+			if multiplayer.multiplayer_peer != null:
+				multiplayer.multiplayer_peer.close()
+				multiplayer.multiplayer_peer = null
+			connection_failed.emit("زمان اتصال تمام شد. میزبان، IP و فایروال را بررسی کنید.")
 	if is_host and multiplayer.multiplayer_peer != null:
 		_advertise_elapsed += delta
 		if _advertise_elapsed >= DISCOVERY_INTERVAL:
@@ -108,6 +119,8 @@ func _connect_to_address(address: String, port: int) -> void:
 		connection_failed.emit("اتصال آغاز نشد. آدرس IP و شبکه را بررسی کنید.")
 		return
 	multiplayer.multiplayer_peer = peer
+	_awaiting_connection = true
+	_connection_elapsed = 0.0
 	status_changed.emit("اتاق پیدا شد؛ در حال اتصال…")
 
 
@@ -144,17 +157,23 @@ func _broadcast_room() -> void:
 
 
 func _on_connected_to_server() -> void:
+	_awaiting_connection = false
+	_connection_elapsed = 0.0
 	status_changed.emit("اتصال برقرار شد؛ ورود به اتاق…")
 	register_player.rpc_id(1, local_player_name, _pending_code)
 
 
 func _on_connection_failed() -> void:
+	_awaiting_connection = false
+	_connection_elapsed = 0.0
 	multiplayer.multiplayer_peer = null
 	is_host = false
 	connection_failed.emit("اتصال به میزبان ناموفق بود. کد، IP و فایروال دستگاه میزبان را بررسی کنید.")
 
 
 func _on_server_disconnected() -> void:
+	_awaiting_connection = false
+	_connection_elapsed = 0.0
 	is_host = false
 	players.clear()
 	room_state_changed.emit(players)
@@ -199,9 +218,10 @@ func reject_join(reason: String) -> void:
 
 
 func _emit_room_state() -> void:
-	room_state_changed.emit(players.duplicate(true))
 	if is_host and multiplayer.multiplayer_peer != null:
 		receive_room_state.rpc(players, room_code, selected_game)
+	else:
+		room_state_changed.emit(players.duplicate(true))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -229,6 +249,8 @@ func begin_game(game_id: String) -> void:
 
 func stop_session(emit_end: bool = true) -> void:
 	is_searching = false
+	_awaiting_connection = false
+	_connection_elapsed = 0.0
 	_advertise_elapsed = 0.0
 	_pending_code = ""
 	_found_address = ""
