@@ -21,6 +21,7 @@ var local_player_name: String = "بازیکن"
 var players: Dictionary = {}
 var is_host: bool = false
 var is_searching: bool = false
+var game_has_started: bool = false
 
 var _udp_listener: PacketPeerUDP
 var _udp_sender: PacketPeerUDP
@@ -77,6 +78,7 @@ func _process(delta: float) -> void:
 func host_room(game_id: String, player_name: String) -> bool:
 	stop_session(false)
 	selected_game = game_id
+	game_has_started = false
 	local_player_name = _clean_player_name(player_name)
 	room_code = _generate_room_code()
 	var peer := ENetMultiplayerPeer.new()
@@ -200,6 +202,10 @@ func register_player(player_name: String, requested_code: String) -> void:
 	var sender_id: int = multiplayer.get_remote_sender_id()
 	if sender_id <= 1:
 		return
+	if game_has_started:
+		reject_join.rpc_id(sender_id, "بازی شروع شده و ورود بازیکن جدید بسته است.")
+		multiplayer.multiplayer_peer.disconnect_peer(sender_id)
+		return
 	if requested_code != room_code:
 		reject_join.rpc_id(sender_id, "کد اتاق با میزبان مطابقت ندارد.")
 		multiplayer.multiplayer_peer.disconnect_peer(sender_id)
@@ -236,8 +242,9 @@ func receive_room_state(state: Dictionary, received_code: String, received_game:
 
 
 func start_game() -> bool:
-	if not is_host or multiplayer.multiplayer_peer == null:
+	if not is_host or multiplayer.multiplayer_peer == null or game_has_started:
 		return false
+	game_has_started = true
 	begin_game.rpc(selected_game)
 	return true
 
@@ -256,6 +263,7 @@ func stop_session(emit_end: bool = true) -> void:
 	_found_address = ""
 	_joined_once = false
 	is_host = false
+	game_has_started = false
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 		multiplayer.multiplayer_peer = null
