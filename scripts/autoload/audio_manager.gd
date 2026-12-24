@@ -10,6 +10,9 @@ var _effects_enabled: bool = true
 
 
 func _ready() -> void:
+	# Headless CI has no audio output; avoid creating playback resources there.
+	if DisplayServer.get_name() == "headless":
+		return
 	_music_player = AudioStreamPlayer.new()
 	_music_player.name = "AmbientMusic"
 	_music_player.volume_db = -17.0
