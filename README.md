@@ -50,7 +50,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 
 ## Continuous integration
 
-GitHub Actions runs a Godot 4.8 headless import and startup smoke test on pushes and pull requests to `main`.
+GitHub Actions runs Godot 4.8 headless import, startup, UI-page/style regression, and local ENet host/start smoke tests on pushes and pull requests to `main`.
 
 ## Current limitations
 

@@ -47,3 +47,13 @@ jobs:
             echo "Godot reported script errors during startup."
             exit 1
           fi
+
+      - name: Exercise UI pages, style builders, and LAN host setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . res://tests/ui_smoke_test.tscn 2>&1 | tee /tmp/miniverse-ui.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/miniverse-ui.log; then
+            echo "Godot reported runtime errors in the UI regression suite."
+            exit 1
+          fi
