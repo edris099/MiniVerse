@@ -2,6 +2,7 @@ extends Node
 
 signal status_changed(message: String)
 signal room_state_changed(state: Dictionary)
+signal room_joined
 signal game_started(game_id: String)
 signal session_ended
 signal connection_failed(reason: String)
@@ -27,6 +28,7 @@ var _search_elapsed: float = 0.0
 var _pending_code: String = ""
 var _found_address: String = ""
 var _found_port: int = GAME_PORT
+var _joined_once: bool = false
 
 
 func _ready() -> void:
@@ -87,6 +89,7 @@ func join_room(code: String, player_name: String, manual_ip: String = "") -> voi
 	_pending_code = code.strip_edges()
 	_found_address = ""
 	_found_port = GAME_PORT
+	_joined_once = false
 	if not _pending_code.is_valid_int() or _pending_code.length() != 6:
 		connection_failed.emit("کد اتاق باید دقیقاً ۶ رقم باشد.")
 		return
@@ -142,7 +145,7 @@ func _broadcast_room() -> void:
 
 func _on_connected_to_server() -> void:
 	status_changed.emit("اتصال برقرار شد؛ ورود به اتاق…")
-	register_player.rpc_id(1, local_player_name)
+	register_player.rpc_id(1, local_player_name, _pending_code)
 
 
 func _on_connection_failed() -> void:
@@ -161,7 +164,7 @@ func _on_server_disconnected() -> void:
 
 func _on_peer_connected(peer_id: int) -> void:
 	if is_host:
-		receive_room_state.rpc_id(peer_id, players)
+		receive_room_state.rpc_id(peer_id, players, room_code, selected_game)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
@@ -172,26 +175,44 @@ func _on_peer_disconnected(peer_id: int) -> void:
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func register_player(player_name: String) -> void:
+func register_player(player_name: String, requested_code: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender_id: int = multiplayer.get_remote_sender_id()
 	if sender_id <= 1:
 		return
+	if requested_code != room_code:
+		reject_join.rpc_id(sender_id, "کد اتاق با میزبان مطابقت ندارد.")
+		multiplayer.multiplayer_peer.disconnect_peer(sender_id)
+		return
 	players[str(sender_id)] = _clean_player_name(player_name)
 	_emit_room_state()
+
+
+@rpc("authority", "call_remote", "reliable")
+func reject_join(reason: String) -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	is_host = false
+	connection_failed.emit(reason)
 
 
 func _emit_room_state() -> void:
 	room_state_changed.emit(players.duplicate(true))
 	if is_host and multiplayer.multiplayer_peer != null:
-		receive_room_state.rpc(players)
+		receive_room_state.rpc(players, room_code, selected_game)
 
 
 @rpc("authority", "call_local", "reliable")
-func receive_room_state(state: Dictionary) -> void:
+func receive_room_state(state: Dictionary, received_code: String, received_game: String) -> void:
 	players = state.duplicate(true)
+	room_code = received_code
+	selected_game = received_game
 	room_state_changed.emit(players.duplicate(true))
+	if not is_host and not _joined_once:
+		_joined_once = true
+		room_joined.emit()
 
 
 func start_game() -> bool:
@@ -211,6 +232,7 @@ func stop_session(emit_end: bool = true) -> void:
 	_advertise_elapsed = 0.0
 	_pending_code = ""
 	_found_address = ""
+	_joined_once = false
 	is_host = false
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
