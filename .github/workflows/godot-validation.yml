@@ -43,8 +43,8 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path . --quit-after 5 2>&1 | tee /tmp/miniverse-startup.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" /tmp/miniverse-startup.log; then
-            echo "Godot reported script errors during startup."
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script|WARNING: [0-9]+ ObjectDB instances were leaked at exit" /tmp/miniverse-startup.log; then
+            echo "Godot reported script errors or leaked objects during startup."
             exit 1
           fi
 
@@ -53,8 +53,8 @@ jobs:
         run: |
           set -euo pipefail
           timeout 90s godot --headless --path . --scene tests/ui_smoke_test.tscn --quit-after 600 2>&1 | tee /tmp/miniverse-ui.log
-          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/miniverse-ui.log; then
-            echo "Godot reported runtime errors in the UI regression suite."
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:|WARNING: [0-9]+ ObjectDB instances were leaked at exit" /tmp/miniverse-ui.log; then
+            echo "Godot reported runtime errors or leaked objects in the UI regression suite."
             exit 1
           fi
           if ! grep -q "UI_SMOKE_TEST: PASS" /tmp/miniverse-ui.log; then
