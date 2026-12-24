@@ -1,0 +1,456 @@
+extends Control
+
+const GAME_KING_DOZ: String = "king_doz"
+const GAME_FRUIT: String = "fruit"
+const COLOR_BG: Color = Color("#080D20")
+const COLOR_SURFACE: Color = Color("#121B35")
+const COLOR_SURFACE_ALT: Color = Color("#1A2748")
+const COLOR_TEXT: Color = Color("#F5F7FF")
+const COLOR_MUTED: Color = Color("#A5B1D0")
+const COLOR_CYAN: Color = Color("#65E4E7")
+const COLOR_GOLD: Color = Color("#FFD27A")
+const COLOR_GREEN: Color = Color("#7DE0B0")
+const COLOR_RED: Color = Color("#FF8293")
+
+var _content: VBoxContainer
+var _page: String = "home"
+var _selected_game: String = GAME_KING_DOZ
+var _player_name: String = "بازیکن"
+var _code_input: LineEdit
+var _ip_input: LineEdit
+var _name_input: LineEdit
+var _lobby_status: Label
+var _members_box: VBoxContainer
+var _connection_note: Label
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	NetworkManager.status_changed.connect(_on_network_status)
+	NetworkManager.room_state_changed.connect(_on_room_state_changed)
+	NetworkManager.game_started.connect(_on_game_started)
+	NetworkManager.connection_failed.connect(_on_connection_failed)
+	NetworkManager.session_ended.connect(_on_session_ended)
+	NetworkManager.room_joined.connect(_on_room_joined)
+	_show_home()
+
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), COLOR_BG)
+	draw_circle(Vector2(size.x * 0.94, size.y * 0.11), 190.0, Color("#17294C"))
+	draw_circle(Vector2(size.x * 0.04, size.y * 0.72), 150.0, Color("#182044"))
+	draw_circle(Vector2(size.x * 0.88, size.y * 0.88), 110.0, Color("#102C3B"))
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_RESIZED:
+		queue_redraw()
+
+
+func _make_shell(page_title: String, show_back: bool = true) -> VBoxContainer:
+	for child in get_children():
+		child.free()
+	var outer := MarginContainer.new()
+	outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	outer.add_theme_constant_override("margin_left", 34)
+	outer.add_theme_constant_override("margin_right", 34)
+	outer.add_theme_constant_override("margin_top", 32)
+	outer.add_theme_constant_override("margin_bottom", 28)
+	add_child(outer)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 20)
+	outer.add_child(layout)
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_child(header)
+	var brand := Label.new()
+	brand.text = "✦  MINIVERSE"
+	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	brand.add_theme_color_override("font_color", COLOR_CYAN)
+	brand.add_theme_font_size_override("font_size", 20)
+	header.add_child(brand)
+	if show_back:
+		var back := _make_button("←  بازگشت", "secondary", 132)
+		back.custom_minimum_size.y = 48
+		back.add_theme_font_size_override("font_size", 17)
+		back.pressed.connect(_go_back)
+		header.add_child(back)
+	var title := Label.new()
+	title.text = page_title
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	title.add_theme_color_override("font_color", COLOR_TEXT)
+	title.add_theme_font_size_override("font_size", 31)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(title)
+	_content = layout
+	return layout
+
+
+func _show_home() -> void:
+	_page = "home"
+	var layout := _make_shell("دنیای بازی‌های دورهمی", false)
+	layout.add_child(_label("با دوستانت وارد یک اتاق شو و با هم بازی کن.", 17, COLOR_MUTED))
+	layout.add_child(_spacer(12))
+	var feature := _card()
+	var feature_box := VBoxContainer.new()
+	feature_box.add_theme_constant_override("separation", 12)
+	feature.add_child(feature_box)
+	feature_box.add_child(_label("بازی کن؛ کنار هم باش ✨", 23, COLOR_TEXT))
+	feature_box.add_child(_label("دو بازی، یک اتاق محلی، رقابت زنده.", 16, COLOR_MUTED))
+	feature_box.add_child(_label("نسخه آزمایشی ۰٫۱  •  LAN", 13, COLOR_CYAN))
+	layout.add_child(feature)
+	layout.add_child(_label("انتخاب بازی", 19, COLOR_MUTED))
+	layout.add_child(_make_game_button("👑   شاه و دوز", "استراتژی • نقش مخفی و حدس", GAME_KING_DOZ, COLOR_GOLD))
+	layout.add_child(_make_game_button("🍉   میوه‌بازی", "سرعت عمل • رقابت گروهی", GAME_FRUIT, COLOR_GREEN))
+	layout.add_child(_spacer(1))
+	var exit_button := _make_button("خروج از بازی", "secondary")
+	exit_button.pressed.connect(func(): get_tree().quit())
+	layout.add_child(exit_button)
+	layout.add_child(_label("MINIVERSE  /  PLAY TOGETHER", 11, Color("#7180A5"), HORIZONTAL_ALIGNMENT_CENTER))
+
+
+func _make_game_button(title_text: String, detail: String, game_id: String, accent: Color) -> Button:
+	var button := _make_button(title_text + "\n" + detail, "game")
+	button.add_theme_font_size_override("font_size", 21)
+	button.add_theme_color_override("font_color", accent)
+	button.pressed.connect(func():
+		_selected_game = game_id
+		_show_room_choices()
+	)
+	return button
+
+
+func _show_room_choices() -> void:
+	_page = "room_choices"
+	var layout := _make_shell(_game_name(_selected_game))
+	layout.add_child(_label("چطور می‌خواهی بازی را شروع کنی؟", 18, COLOR_MUTED))
+	layout.add_child(_spacer(14))
+	var create := _make_button("＋   ساخت اتاق\nاتاق جدید بساز و میزبان شو", "primary")
+	create.add_theme_font_size_override("font_size", 21)
+	create.pressed.connect(_create_room)
+	layout.add_child(create)
+	var join := _make_button("↗   ورود به اتاق\nبا کد شش‌رقمی به دوستانت بپیوند", "game")
+	join.add_theme_font_size_override("font_size", 21)
+	join.pressed.connect(_show_join_page)
+	layout.add_child(join)
+	layout.add_child(_spacer(1))
+	layout.add_child(_label("ارتباط فعلاً از طریق شبکه محلی Wi-Fi انجام می‌شود.", 14, COLOR_MUTED))
+
+
+func _show_join_page() -> void:
+	_page = "join"
+	var layout := _make_shell("ورود به اتاق")
+	layout.add_child(_label("کد شش‌رقمی اتاق را وارد کن.", 17, COLOR_MUTED))
+	_code_input = _make_line_edit("مثلاً ۴۸۲۱۹۵", true)
+	_code_input.max_length = 6
+	_code_input.virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_NUMBER
+	layout.add_child(_field_label("کد اتاق"))
+	layout.add_child(_code_input)
+	_ip_input = _make_line_edit("اختیاری؛ مثل 192.168.1.10")
+	layout.add_child(_field_label("IP میزبان (در صورت نیاز)"))
+	layout.add_child(_ip_input)
+	_name_input = _make_line_edit("نام نمایشی شما")
+	_name_input.text = _player_name
+	layout.add_child(_field_label("نام بازیکن"))
+	layout.add_child(_name_input)
+	layout.add_child(_spacer(8))
+	var connect_button := _make_button("ورود به اتاق", "primary")
+	connect_button.pressed.connect(_join_room)
+	layout.add_child(connect_button)
+	_connection_note = _label("برای کشف خودکار، هر دو دستگاه باید روی یک شبکه باشند.", 14, COLOR_MUTED)
+	layout.add_child(_connection_note)
+
+
+func _create_room() -> void:
+	_player_name = "بازیکن"
+	if NetworkManager.host_room(_selected_game, _player_name):
+		_show_lobby()
+
+
+func _join_room() -> void:
+	var requested_code := _code_input.text
+	var requested_ip := _ip_input.text
+	_player_name = _name_input.text.strip_edges()
+	if _player_name.is_empty():
+		_player_name = "بازیکن"
+	_page = "joining"
+	var layout := _make_shell("در حال اتصال", false)
+	layout.add_child(_label("در حال پیدا کردن اتاق…", 19, COLOR_TEXT))
+	_connection_note = _label("لطفاً مطمئن شو میزبان اتاق را باز نگه داشته است.", 15, COLOR_MUTED)
+	layout.add_child(_connection_note)
+	_add_button_to_current("لغو", "secondary", func():
+		NetworkManager.stop_session()
+		_show_join_page()
+	)
+	NetworkManager.join_room(requested_code, _player_name, requested_ip)
+
+
+func _show_lobby() -> void:
+	_page = "lobby"
+	var layout := _make_shell("اتاق انتظار", true)
+	var code_card := _card()
+	var code_box := VBoxContainer.new()
+	code_box.add_theme_constant_override("separation", 8)
+	code_card.add_child(code_box)
+	code_box.add_child(_label("کد ورود دوستان", 15, COLOR_MUTED))
+	var code_label := _label(NetworkManager.room_code, 38, COLOR_GOLD)
+	code_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	code_box.add_child(code_label)
+	var copy_button := _make_button("کپی کد اتاق", "secondary", 170)
+	copy_button.custom_minimum_size.y = 48
+	copy_button.add_theme_font_size_override("font_size", 16)
+	copy_button.pressed.connect(func():
+		DisplayServer.clipboard_set(NetworkManager.room_code)
+		_set_lobby_status("کد اتاق کپی شد.")
+	)
+	code_box.add_child(copy_button)
+	layout.add_child(code_card)
+	layout.add_child(_label("بازیکنان حاضر", 19, COLOR_TEXT))
+	_members_box = VBoxContainer.new()
+	_members_box.add_theme_constant_override("separation", 8)
+	var members_card := _card()
+	members_card.add_child(_members_box)
+	layout.add_child(members_card)
+	_lobby_status = _label("در انتظار بازیکنان…", 14, COLOR_MUTED)
+	layout.add_child(_lobby_status)
+	var start_button := _make_button("▶   شروع بازی", "primary")
+	start_button.disabled = not NetworkManager.is_host
+	start_button.pressed.connect(_start_game)
+	layout.add_child(start_button)
+	if not NetworkManager.is_host:
+		start_button.text = "در انتظار شروع میزبان…"
+	_connection_note = _label(_local_network_hint(), 12, COLOR_MUTED)
+	layout.add_child(_connection_note)
+	var leave := _make_button("ترک اتاق", "secondary")
+	leave.pressed.connect(func():
+		NetworkManager.stop_session()
+		_show_room_choices()
+	)
+	layout.add_child(leave)
+	_refresh_members(NetworkManager.players)
+
+
+func _refresh_members(state: Dictionary) -> void:
+	if _members_box == null or not is_instance_valid(_members_box):
+		return
+	for child in _members_box.get_children():
+		child.free()
+	var ids: Array = state.keys()
+	ids.sort()
+	for player_id in ids:
+		var row := HBoxContainer.new()
+		var name_label := _label("●  " + str(state[player_id]), 16, COLOR_TEXT)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+		if str(player_id) == "1":
+			row.add_child(_label("میزبان", 12, COLOR_GOLD))
+		_members_box.add_child(row)
+	if ids.is_empty():
+		_members_box.add_child(_label("هنوز بازیکنی وارد نشده است.", 14, COLOR_MUTED))
+	if _lobby_status != null and is_instance_valid(_lobby_status):
+		_lobby_status.text = "%d بازیکن در اتاق" % ids.size()
+
+
+func _start_game() -> void:
+	if not NetworkManager.is_host:
+		return
+	if not NetworkManager.start_game():
+		_set_lobby_status("شروع بازی فقط برای میزبان فعال است.")
+
+
+func _show_game(game_id: String) -> void:
+	_page = "game"
+	var layout := _make_shell(_game_name(game_id), false)
+	var badge := _card()
+	badge.add_child(_label("بازی آغاز شد", 18, COLOR_GREEN))
+	layout.add_child(badge)
+	if game_id == GAME_KING_DOZ:
+		layout.add_child(_label("شاه و دوز", 29, COLOR_GOLD))
+		layout.add_child(_label("صفحه بازی و منطق نقش‌های مخفی در مرحله بعدی توسعه قرار می‌گیرد.", 17, COLOR_MUTED))
+	else:
+		layout.add_child(_label("میوه‌بازی", 29, COLOR_GREEN))
+		layout.add_child(_label("صفحه بازی و قوانین رقابت در مرحله بعدی توسعه قرار می‌گیرد.", 17, COLOR_MUTED))
+	layout.add_child(_spacer(1))
+	var leave := _make_button("بازگشت به منوی اصلی", "secondary")
+	leave.pressed.connect(func():
+		NetworkManager.stop_session()
+		_show_home()
+	)
+	layout.add_child(leave)
+
+
+func _go_back() -> void:
+	match _page:
+		"room_choices":
+			_show_home()
+		"join":
+			_show_room_choices()
+		"lobby":
+			NetworkManager.stop_session()
+			_show_room_choices()
+		_:
+			_show_home()
+
+
+func _on_network_status(message: String) -> void:
+	if _page == "joining" and _connection_note != null and is_instance_valid(_connection_note):
+		_connection_note.text = message
+	elif _page == "lobby":
+		_set_lobby_status(message)
+
+
+func _on_room_state_changed(state: Dictionary) -> void:
+	if _page == "lobby":
+		_refresh_members(state)
+
+
+func _on_room_joined() -> void:
+	if _page == "joining":
+		_show_lobby()
+
+
+func _on_game_started(game_id: String) -> void:
+	_show_game(game_id)
+
+
+func _on_connection_failed(reason: String) -> void:
+	if _page != "joining":
+		return
+	var layout := _make_shell("اتصال برقرار نشد")
+	layout.add_child(_label(reason, 16, COLOR_RED))
+	layout.add_child(_label("کد را بررسی کن یا IP میزبان را دستی وارد کن.", 14, COLOR_MUTED))
+	var retry_button := _make_button("تلاش دوباره", "primary")
+	retry_button.pressed.connect(_show_join_page)
+	layout.add_child(retry_button)
+	var back_button := _make_button("بازگشت", "secondary")
+	back_button.pressed.connect(_show_room_choices)
+	layout.add_child(back_button)
+
+
+func _on_session_ended() -> void:
+	pass
+
+
+func _set_lobby_status(message: String) -> void:
+	if _lobby_status != null and is_instance_valid(_lobby_status):
+		_lobby_status.text = message
+
+
+func _local_network_hint() -> String:
+	var addresses := NetworkManager.get_local_ip_addresses()
+	if NetworkManager.is_host and not addresses.is_empty():
+		return "IP محلی میزبان: " + ", ".join(addresses)
+	return "هر دو دستگاه باید روی یک شبکه Wi-Fi باشند."
+
+
+func _add_button_to_current(text_value: String, style: String, callback: Callable) -> void:
+	var button := _make_button(text_value, style)
+	button.pressed.connect(callback)
+	_content.add_child(button)
+
+
+func _game_name(game_id: String) -> String:
+	return "👑 شاه و دوز" if game_id == GAME_KING_DOZ else "🍉 میوه‌بازی"
+
+
+func _spacer(height: float) -> Control:
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = height
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL if height <= 1.0 else Control.SIZE_SHRINK_BEGIN
+	return spacer
+
+
+func _label(text_value: String, font_size: int = 16, color: Color = COLOR_TEXT, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_RIGHT) -> Label:
+	var label := Label.new()
+	label.text = text_value
+	label.horizontal_alignment = alignment
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	return label
+
+
+func _field_label(text_value: String) -> Label:
+	return _label(text_value, 14, COLOR_MUTED)
+
+
+func _make_line_edit(placeholder: String, centered: bool = false) -> LineEdit:
+	var field := LineEdit.new()
+	field.placeholder_text = placeholder
+	field.custom_minimum_size.y = 62
+	field.add_theme_font_size_override("font_size", 20)
+	field.add_theme_color_override("font_color", COLOR_TEXT)
+	field.add_theme_color_override("font_placeholder_color", Color("#7785A7"))
+	field.alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_RIGHT
+	field.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	var style := StyleBoxFlat.new()
+	style.bg_color = COLOR_SURFACE_ALT
+	style.set_corner_radius_all(16)
+	style.set_content_margin_all(14)
+	style.border_color = Color("#34466F")
+	style.set_border_width_all(1)
+	field.add_theme_stylebox_override("normal", style)
+	field.add_theme_stylebox_override("focus", style)
+	return field
+
+
+func _make_button(text_value: String, kind: String = "primary", width: int = 0) -> Button:
+	var button := Button.new()
+	button.text = text_value
+	button.custom_minimum_size = Vector2(width, 78 if kind != "secondary" else 60)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL if width == 0 else Control.SIZE_SHRINK_BEGIN
+	button.add_theme_font_size_override("font_size", 20 if kind != "secondary" else 17)
+	button.add_theme_color_override("font_color", COLOR_TEXT)
+	button.add_theme_color_override("font_hover_color", COLOR_TEXT)
+	button.add_theme_color_override("font_pressed_color", COLOR_TEXT)
+	button.add_theme_stylebox_override("normal", _button_style(kind, false))
+	button.add_theme_stylebox_override("hover", _button_style(kind, true))
+	button.add_theme_stylebox_override("pressed", _button_style(kind, true))
+	button.add_theme_stylebox_override("disabled", _button_style("disabled", false))
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.layout_direction = Control.LAYOUT_DIRECTION_RTL
+	return button
+
+
+func _button_style(kind: String, hovered: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	match kind:
+		"primary":
+			style.bg_color = Color("#286E83") if hovered else Color("#1D596E")
+			style.border_color = COLOR_CYAN
+		"game":
+			style.bg_color = Color("#26365E") if hovered else COLOR_SURFACE_ALT
+			style.border_color = Color("#405783")
+		"secondary":
+			style.bg_color = Color("#24304F") if hovered else Color("#17223F")
+			style.border_color = Color("#34466F")
+		"disabled":
+			style.bg_color = Color("#252C40")
+			style.border_color = Color("#3A435B")
+		_:
+			style.bg_color = COLOR_SURFACE
+			style.border_color = Color("#34466F")
+	style.set_corner_radius_all(18)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(16)
+	style.shadow_color = Color(0, 0, 0, 0.22)
+	style.shadow_size = 8
+	style.shadow_offset = Vector2(0, 4)
+	return style
+
+
+func _card() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#111B34")
+	style.border_color = Color("#2B3D63")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(22)
+	style.set_content_margin_all(20)
+	panel.add_theme_stylebox_override("panel", style)
+	return panel
