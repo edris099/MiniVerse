@@ -13,6 +13,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - Host/player roles, member list, and host-only start action.
 - Optional manual host IP when broadcast discovery is blocked.
 - Portrait-first UI, Persian right-to-left labels, a dark visual theme, and a subtle animated starfield.
+- The logical portrait viewport and editor window override both use 432×768, preventing unintended 30% UI scaling.
 - Bundled Vazirmatn Persian font (SIL Open Font License).
 - 4x 2D MSAA and debanding for cleaner UI rendering.
 - Procedurally generated ambient music and UI click audio; no external audio files are needed for the prototype.

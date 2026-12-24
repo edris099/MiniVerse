@@ -13,6 +13,14 @@ func _ready() -> void:
 
 func _run_suite() -> void:
 	print("UI_SMOKE_TEST: begin")
+	var viewport_width := int(ProjectSettings.get_setting("display/window/size/viewport_width"))
+	var viewport_height := int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var window_width := int(ProjectSettings.get_setting("display/window/size/window_width_override"))
+	var window_height := int(ProjectSettings.get_setting("display/window/size/window_height_override"))
+	_expect(viewport_width == 432, "logical viewport width matches UI design size")
+	_expect(viewport_height == 768, "logical viewport height matches UI design size")
+	_expect(window_width == viewport_width, "window width does not downscale the UI")
+	_expect(window_height == viewport_height, "window height does not downscale the UI")
 	var app := MAIN_SCENE.instantiate() as Control
 	if app == null:
 		push_error("UI_SMOKE_TEST: main scene could not be instantiated.")
