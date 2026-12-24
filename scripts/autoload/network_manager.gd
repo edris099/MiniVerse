@@ -50,6 +50,18 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 
 
+func _exit_tree() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+		multiplayer.multiplayer_peer = null
+	if _udp_listener != null:
+		_udp_listener.close()
+		_udp_listener = null
+	if _udp_sender != null:
+		_udp_sender.close()
+		_udp_sender = null
+
+
 func _process(delta: float) -> void:
 	_poll_discovery()
 	if _awaiting_connection:
