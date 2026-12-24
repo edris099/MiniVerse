@@ -408,7 +408,7 @@ func _go_back() -> void:
 	match _page:
 		"room_choices":
 			_show_home()
-		"join":
+		"join", "connection_error", "room_error":
 			_show_room_choices()
 		"lobby":
 			NetworkManager.stop_session()
@@ -440,9 +440,11 @@ func _on_game_started(game_id: String) -> void:
 
 func _on_connection_failed(reason: String) -> void:
 	if _page == "joining":
+		_page = "connection_error"
 		var layout := _make_shell("اتصال برقرار نشد")
 		var error_card := _card()
-		error_card.add_child(_label(reason, 17, COLOR_RED))
+		_connection_note = _label(reason, 17, COLOR_RED)
+		error_card.add_child(_connection_note)
 		layout.add_child(error_card)
 		layout.add_child(_label("کد اتاق، IP و اتصال Wi-Fi را بررسی کن.", 15, COLOR_MUTED))
 		var retry_button := _make_button("تلاش دوباره", "primary")
@@ -452,6 +454,7 @@ func _on_connection_failed(reason: String) -> void:
 		back_button.pressed.connect(_show_room_choices)
 		layout.add_child(back_button)
 	elif _page == "room_choices":
+		_page = "room_error"
 		var layout := _make_shell("ساخت اتاق ناموفق")
 		var error_card := _card()
 		error_card.add_child(_label(reason, 17, COLOR_RED))
