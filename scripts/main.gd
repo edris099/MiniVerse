@@ -28,6 +28,12 @@ var _stars: Array[Vector3] = []
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
+	var bundled_font := load("res://assets/fonts/Vazirmatn.ttf") as Font
+	if bundled_font != null:
+		var app_theme := Theme.new()
+		app_theme.default_font = bundled_font
+		app_theme.default_font_size = 24
+		theme = app_theme
 	for index in range(34):
 		_stars.append(Vector3(randf_range(0.0, maxf(size.x, 100.0)), randf_range(0.0, maxf(size.y, 100.0)), randf_range(7.0, 20.0)))
 	NetworkManager.status_changed.connect(_on_network_status)
