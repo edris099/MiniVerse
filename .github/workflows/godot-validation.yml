@@ -28,8 +28,22 @@ jobs:
       - name: Report engine version
         run: godot --version
 
-      - name: Import project resources
-        run: godot --headless --editor --path . --import --quit
+      - name: Import project resources and reject script errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path . --import --quit 2>&1 | tee /tmp/miniverse-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" /tmp/miniverse-import.log; then
+            echo "Godot reported script errors during import."
+            exit 1
+          fi
 
-      - name: Run startup smoke test
-        run: godot --headless --path . --quit-after 5
+      - name: Run startup smoke test and reject script errors
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path . --quit-after 5 2>&1 | tee /tmp/miniverse-startup.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" /tmp/miniverse-startup.log; then
+            echo "Godot reported script errors during startup."
+            exit 1
+          fi
