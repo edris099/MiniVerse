@@ -543,7 +543,7 @@ func _make_line_edit(placeholder: String, centered: bool = false) -> LineEdit:
 	normal_style.bg_color = Color("#0D1730")
 	normal_style.border_color = Color("#344A73")
 	normal_style.set_border_width_all(1)
-	normal_style.set_border_width(SIDE_BOTTOM, 2)
+	normal_style.border_width_bottom = 2
 	normal_style.set_corner_radius_all(15)
 	normal_style.set_content_margin_all(15)
 	var focus_style := normal_style.duplicate() as StyleBoxFlat
