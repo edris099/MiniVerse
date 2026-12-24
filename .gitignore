@@ -7,3 +7,10 @@
 Thumbs.db
 *.tmp
 *.bak
+
+# Build outputs and signing credentials
+*.apk
+*.aab
+*.keystore
+*.jks
+.godot/export_credentials.cfg
