@@ -1,0 +1,27 @@
+; Engine configuration file.
+; MiniVerse - local multiplayer party games
+config_version=5
+
+[application]
+config/name="MiniVerse"
+config/description="A polished local multiplayer party-game collection."
+config/version="0.1.0"
+run/main_scene="res://scenes/main.tscn"
+
+[autoload]
+NetworkManager="*res://scripts/autoload/network_manager.gd"
+
+[display]
+window/size/viewport_width=1080
+window/size/viewport_height=1920
+window/size/window_width_override=432
+window/size/window_height_override=768
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[rendering]
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+environment/defaults/default_clear_color=Color(0.025, 0.035, 0.075, 1)
+textures/default_filters/use_nearest_mipmap_filter=false
