@@ -14,6 +14,7 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - Optional manual host IP when broadcast discovery is blocked.
 - Portrait-first UI, Persian right-to-left labels, a dark visual theme, and a subtle animated starfield.
 - Bundled Vazirmatn Persian font (SIL Open Font License).
+- 4x 2D MSAA and debanding for cleaner UI rendering.
 - Procedurally generated ambient music and UI click audio; no external audio files are needed for the prototype.
 - Android export preset with internet and Wi-Fi multicast permissions.
 
@@ -46,6 +47,10 @@ Current stage: project foundation and LAN lobby prototype. The room flow is impl
 - scenes/ — Godot scenes.
 - scripts/main.gd — menu, join flow, lobby, and temporary game screens.
 - scripts/autoload/network_manager.gd — room discovery and multiplayer session lifecycle.
+
+## Continuous integration
+
+GitHub Actions runs a Godot 4.8 headless import and startup smoke test on pushes and pull requests to `main`.
 
 ## Current limitations
 
