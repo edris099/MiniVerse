@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - ".github/workflows/android-apk.yml"
+      - ".android-apk-trigger"
 
 permissions:
   contents: read
