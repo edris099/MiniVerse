@@ -2,6 +2,7 @@ extends Node
 
 const SAMPLE_RATE: int = 22050
 const MUSIC_SECONDS: int = 8
+const MUSIC_BUILD_CHUNK: int = 8192
 
 var _music_player: AudioStreamPlayer
 var _effects_player: AudioStreamPlayer
@@ -23,7 +24,19 @@ func _ready() -> void:
 	_effects_player.volume_db = -7.0
 	add_child(_effects_player)
 
-	_music_player.stream = _build_ambient_music()
+	# Do not synthesize the full music buffer inside _ready(). Android devices
+	# can spend a long time in the native launch splash while GDScript loops.
+	# Defer setup and yield periodically so the first UI frame can be rendered.
+	call_deferred("_initialize_audio")
+
+
+func _initialize_audio() -> void:
+	if not is_instance_valid(_music_player) or not is_instance_valid(_effects_player):
+		return
+	var ambient_music: AudioStreamWAV = await _build_ambient_music()
+	if not is_instance_valid(_music_player) or not is_instance_valid(_effects_player):
+		return
+	_music_player.stream = ambient_music
 	_effects_player.stream = _build_click_sound()
 	if _music_enabled:
 		_music_player.play()
@@ -47,7 +60,7 @@ func set_music_enabled(enabled: bool) -> void:
 	_music_enabled = enabled
 	if _music_player == null:
 		return
-	if enabled and not _music_player.playing:
+	if enabled and not _music_player.playing and _music_player.stream != null:
 		_music_player.play()
 	elif not enabled and _music_player.playing:
 		_music_player.stop()
@@ -72,6 +85,8 @@ func _build_ambient_music() -> AudioStreamWAV:
 		)
 		var sample_value: float = pad * pulse * 0.055
 		buffer.put_16(int(clampf(sample_value * 32767.0, -32768.0, 32767.0)))
+		if index > 0 and index % MUSIC_BUILD_CHUNK == 0:
+			await get_tree().process_frame
 	var stream := AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = SAMPLE_RATE
