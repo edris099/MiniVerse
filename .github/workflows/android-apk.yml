@@ -123,7 +123,11 @@ jobs:
           mkdir -p build
           godot --headless --path . --verbose --export-debug "Android" build/MiniVerse-debug.apk 2>&1 | tee /tmp/miniverse-android-export.log
           test -s build/MiniVerse-debug.apk
-          "$ANDROID_HOME/build-tools/36.1.0/aapt" dump badging build/MiniVerse-debug.apk | head -n 8
+          APK_SIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APK_SIGNER"
+          "$APK_SIGNER" verify --verbose build/MiniVerse-debug.apk
+          sha256sum build/MiniVerse-debug.apk
+          ls -lh build/MiniVerse-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
