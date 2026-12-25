@@ -3,11 +3,6 @@ name: Build MiniVerse Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - ".android-apk-trigger"
 
 permissions:
   contents: read
