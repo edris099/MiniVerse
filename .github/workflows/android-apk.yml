@@ -1,4 +1,5 @@
 name: Build MiniVerse Android APK
+# Triggered once for the initial requested phone build; subsequent runs stay manual.
 
 on:
   workflow_dispatch:
