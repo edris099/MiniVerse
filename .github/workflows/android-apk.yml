@@ -3,13 +3,6 @@ name: Build MiniVerse Android APK
 
 on:
   workflow_dispatch:
-  # Run once when this workflow is first added; future builds are manual.
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/android-apk.yml"
-      - ".android-apk-trigger"
 
 permissions:
   contents: read
